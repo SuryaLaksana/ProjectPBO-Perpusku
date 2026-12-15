@@ -34,6 +34,26 @@ public abstract class Koleksi {
         return stok;
     }
 
+     public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setJudul(String judul) {
+        this.judul = judul;
+    }
+
+    public void setPenulis(String penulis) {
+        this.penulis = penulis;
+    }
+
+    public void setTahunTerbit(String tahunTerbit) {
+        this.tahunTerbit = tahunTerbit;
+    }
+
+    public void setStok(int stok) {
+        this.stok = stok;
+    }
+    
     public abstract String getJenis();
     public abstract int getLamaPinjam();
     public abstract int hitungDenda(int hariTerlambat);

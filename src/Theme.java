@@ -11,12 +11,18 @@ public class Theme {
     static Color LATAR = new Color(244, 247, 250);
     static Color GARIS = new Color(208, 219, 229);
     static Color PUTIH = Color.WHITE;
+    public static final Color PILIH = new Color(253, 236, 200);
 
     static JLabel label(String teks, int ukuran, boolean tebal, Color warna) {
         JLabel label = new JLabel(teks);
         label.setFont(new Font(Font.SANS_SERIF, tebal ? Font.BOLD : Font.PLAIN, ukuran));
         label.setForeground(warna);
         return label;
+    }
+    public static JLabel judulHalaman(String teks) {
+        JLabel l = label(teks, 22, true, BIRU);
+        l.setBorder(new EmptyBorder(0, 0, 14, 0));
+        return l;
     }
 
     static JButton tombol(String teks, boolean utama) {
@@ -56,5 +62,45 @@ public class Theme {
         panel.add(label(nama, 15, tebal, TEKS), BorderLayout.WEST);
         panel.add(label(nilai, 15, tebal, BIRU), BorderLayout.EAST);
         return panel;
+    }
+
+    public static JTextField field(int lebar) {
+        JTextField f = new JTextField(lebar);
+        f.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        f.setForeground(TEKS);
+        f.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(GARIS), new EmptyBorder(6, 8, 6, 8)));
+        return f;
+    }
+
+     public static JScrollPane tabel(JTable t) {
+        t.setRowHeight(28);
+        t.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+        t.setForeground(TEKS);
+        t.setGridColor(GARIS);
+        t.setSelectionBackground(PILIH);
+        t.setSelectionForeground(BIRU);
+        t.setFillsViewportHeight(true);
+        t.getTableHeader().setReorderingAllowed(false);
+        t.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
+            {
+                setOpaque(true);
+            }
+
+            @Override
+            public Component getTableCellRendererComponent(JTable tb, Object v, boolean s,
+                                                           boolean f, int r, int c) {
+                super.getTableCellRendererComponent(tb, v, false, false, r, c);
+                setBackground(BIRU);
+                setForeground(PUTIH);
+                setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+                setBorder(new EmptyBorder(8, 8, 8, 8));
+                return this;
+            }
+        });
+        JScrollPane sp = new JScrollPane(t);
+        sp.setBorder(BorderFactory.createLineBorder(GARIS));
+        sp.getViewport().setBackground(PUTIH);
+        return sp;
     }
 }
