@@ -21,7 +21,7 @@ public class BukuDAO implements CrudDAO<Buku> {
     public List<Buku> getAll() throws SQLException {
         List<Buku> list = new ArrayList<>();
 
-        String sql = "SELECT * FROM buku ORDER BY judul";
+        String sql = "SELECT * FROM buku ORDER BY id";
 
         try (Connection c = DatabaseHelper.getConnection();
              Statement st = c.createStatement();

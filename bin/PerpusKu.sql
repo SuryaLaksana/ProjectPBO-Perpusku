@@ -34,6 +34,17 @@ CREATE TABLE IF NOT EXISTS peminjaman (
     FOREIGN KEY (id_peminjam) REFERENCES peminjam(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS petugas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    telepon VARCHAR(20) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+INSERT INTO petugas (nama, telepon, username, password) VALUES
+('Admin Perpus', '081200000001', 'admin', 'admin123');
+
 INSERT INTO buku (judul, penulis, tahun_terbit, kategori, stok) VALUES
 ('Laskar Pelangi', 'Andrea Hirata', '2005', 'Fiksi', 5),
 ('Bumi', 'Tere Liye', '2014', 'Fiksi', 3),
@@ -43,3 +54,6 @@ INSERT INTO buku (judul, penulis, tahun_terbit, kategori, stok) VALUES
 INSERT INTO peminjam (nama, telepon, jenis_peminjam, id_member) VALUES
 ('Budi Santoso', '081234567890', 'MEMBER', 'MBR0001'),
 ('Siti Aminah', '082345678901', 'UMUM', NULL);
+
+ALTER TABLE peminjaman
+ADD COLUMN jumlah_perpanjang INT NOT NULL DEFAULT 0 AFTER status;
