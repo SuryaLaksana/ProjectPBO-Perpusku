@@ -1,4 +1,4 @@
 public interface Peminjaman {
-    int pinjam(int idKoleksi, int idPeminjam);
+    int pinjam(int idBuku, int idPeminjam);
     int kembalikan(int idPeminjaman);
 }

@@ -1,16 +1,20 @@
-public abstract class Koleksi {
+
+public class Buku {
     private int id;
     private String judul;
     private String penulis;
     private String tahunTerbit;
     private int stok;
+    private String kategori;
 
-    public Koleksi(int id, String judul, String penulis, String tahunTerbit, int stok) {
+    public Buku(int id, String judul, String penulis,
+                String tahunTerbit, int stok, String kategori) {
         this.id = id;
         this.judul = judul;
         this.penulis = penulis;
         this.tahunTerbit = tahunTerbit;
         this.stok = stok;
+        this.kategori = kategori;
     }
 
     public int getId() {
@@ -29,12 +33,15 @@ public abstract class Koleksi {
         return tahunTerbit;
     }
 
-
     public int getStok() {
         return stok;
     }
 
-     public void setId(int id) {
+    public String getKategori() {
+        return kategori;
+    }
+
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -53,13 +60,28 @@ public abstract class Koleksi {
     public void setStok(int stok) {
         this.stok = stok;
     }
-    
-    public abstract String getJenis();
-    public abstract int getLamaPinjam();
-    public abstract int hitungDenda(int hariTerlambat);
+
+    public void setKategori(String kategori) {
+        this.kategori = kategori;
+    }
+
+    public boolean isTersedia() {
+        return stok > 0;
+    }
+
+    public String getInfoSingkat() {
+        String namaPenulis = (penulis == null || penulis.isEmpty())
+                ? "-" : penulis;
+
+        String tahun = (tahunTerbit == null || tahunTerbit.isEmpty())
+                ? "-" : tahunTerbit;
+
+        return judul + " - " + namaPenulis
+                + " (" + tahun + ") [" + kategori + "]";
+    }
 
     @Override
     public String toString() {
-        return judul + " (" + getJenis() + ")";
+        return judul + " (" + kategori + ")";
     }
 }

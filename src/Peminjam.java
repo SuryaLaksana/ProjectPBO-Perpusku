@@ -1,24 +1,24 @@
-public class Peminjam {
-    private int id;
-    private String nama;
-    private String telepon;
+public abstract class Peminjam extends Pengguna {
 
     public Peminjam(int id, String nama, String telepon) {
-        this.id = id;
-        this.nama = nama;
-        this.telepon = telepon;
+        super(id, nama, telepon);
     }
 
-    public int getId() {
-        return id;
+    public abstract int getMaksimalBuku();
+
+    public abstract int getDurasiPinjam();
+
+    public boolean bolehMeminjam(int jumlahSedangDipinjam) {
+        return jumlahSedangDipinjam < getMaksimalBuku();
     }
 
-    public String getNama() {
-        return nama;
-    }
+    @Override
+    public String toString() {
+        if (this instanceof Member) {
+            return getNama() + " (Member)";
+        }
 
-    public String getTelepon() {
-        return telepon;
+        return getNama() + " (Umum)";
     }
 
 }

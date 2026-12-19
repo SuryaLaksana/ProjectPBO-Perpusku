@@ -5,12 +5,13 @@ import java.awt.*;
 import java.util.List;
 
 public class HalamanRiwayat extends Halaman {
-    private final PeminjamanDAO dao = new PeminjamanDAO();
-    private final DefaultTableModel model = modelTabel(
+    private DefaultTableModel model = modelTabel(
             "ID", "Peminjam", "Judul", "Tgl Pinjam", "Batas Kembali", "Tgl Kembali", "Denda", "Status"
     );
-    private final JTable tabel = new JTable(model);
-    private final JComboBox<String> cmbStatus = new JComboBox<>(new String[]{"Semua", "Dipinjam", "Dikembalikan"});
+    private JTable tabel = new JTable(model);
+    private JComboBox<String> cmbStatus = new JComboBox<>(new String[]{"Semua", "Dipinjam", "Dikembalikan"});
+    private JButton btnMuat = Theme.tombol("Muat Ulang", true);
+    private int nomorPemuatan;
 
     public HalamanRiwayat() {
         setLayout(new BorderLayout(0, 0));
@@ -20,8 +21,6 @@ public class HalamanRiwayat extends Halaman {
         filterPanel.add(Theme.label("Filter Status", 14, false, Theme.TEKS));
         cmbStatus.setPreferredSize(new Dimension(160, 34));
         filterPanel.add(cmbStatus);
-
-        JButton btnMuat = Theme.tombol("Muat Ulang", true);
         filterPanel.add(btnMuat);
 
         JPanel tengah = Theme.panel(new BorderLayout(0, 12));
@@ -31,20 +30,35 @@ public class HalamanRiwayat extends Halaman {
         add(tengah, BorderLayout.CENTER);
 
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        cmbStatus.addActionListener(e -> refresh());
-        btnMuat.addActionListener(e -> refresh());
+        cmbStatus.addActionListener(e -> muat());
+        btnMuat.addActionListener(e -> muat());
     }
 
     @Override
-    public void refresh() {
+    public void muat() {
+        nomorPemuatan++;
+        int nomor = nomorPemuatan;
+        String filterStatus = (String) cmbStatus.getSelectedItem();
         model.setRowCount(0);
-        List<Object[]> data = dao.daftarRiwayat();
-        if (data == null) {
-            error(this, "Gagal memuat riwayat: " + dao.pesanError);
+        btnMuat.setEnabled(false);
+
+        Thread thread = new Thread(() -> {
+            PeminjamanDAO dao = new PeminjamanDAO();
+            List<Object[]> daftar = dao.daftarRiwayat();
+            String pesanError = dao.getPesanError();
+            SwingUtilities.invokeLater(() -> tampilkan(nomor, filterStatus, daftar, pesanError));
+        });
+        thread.start();
+    }
+
+    private void tampilkan(int nomor, String filterStatus, List<Object[]> daftar, String pesanError) {
+        if (nomor != nomorPemuatan) return;
+        btnMuat.setEnabled(true);
+        if (daftar == null) {
+            tampilkanGagal(this, "Gagal memuat riwayat: " + pesanError);
             return;
         }
-        String filterStatus = (String) cmbStatus.getSelectedItem();
-        for (Object[] baris : data) {
+        for (Object[] baris : daftar) {
             String status = String.valueOf(baris[7]);
             if (!"Semua".equals(filterStatus) && !status.equals(filterStatus)) {
                 continue;
