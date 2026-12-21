@@ -12,13 +12,4 @@ public abstract class Peminjam extends Pengguna {
         return jumlahSedangDipinjam < getMaksimalBuku();
     }
 
-    @Override
-    public String toString() {
-        if (this instanceof Member) {
-            return getNama() + " (Member)";
-        }
-
-        return getNama() + " (Umum)";
-    }
-
 }

@@ -4,13 +4,14 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 
 public class Theme {
-    static Color BIRU = new Color(23, 56, 89);
-    static Color KUNING = new Color(244, 190, 75);
-    static Color TEKS = new Color(45, 62, 78);
-    static Color REDUP = new Color(80, 97, 112);
-    static Color LATAR = new Color(244, 247, 250);
-    static Color GARIS = new Color(208, 219, 229);
-    static Color PUTIH = Color.WHITE;
+    static Color BIRU = new Color(27, 52, 89);
+    static Color KUNING = new Color(212, 168, 62);
+    static Color TEKS = new Color(45, 48, 58);
+    static Color REDUP = new Color(110, 105, 95);
+    static Color LATAR = new Color(250, 245, 234);
+    static Color GARIS = new Color(228, 214, 184);
+    static Color PUTIH = new Color(255, 252, 245);
+    static Color MERAH = new Color(194, 90, 72);
     public static final Color PILIH = new Color(253, 236, 200);
 
     static JLabel label(String teks, int ukuran, boolean tebal, Color warna) {
@@ -20,20 +21,32 @@ public class Theme {
         return label;
     }
     public static JLabel judulHalaman(String teks) {
-        JLabel l = label(teks, 22, true, BIRU);
-        l.setBorder(new EmptyBorder(0, 0, 14, 0));
+        JLabel l = label(teks, 30, true, BIRU);
+        l.setFont(new Font(Font.SERIF, Font.BOLD, 30));
+        l.setBorder(new EmptyBorder(0, 0, 16, 0));
         return l;
     }
 
     static JButton tombol(String teks, boolean utama) {
         JButton tombol = new JButton(teks);
-        tombol.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        tombol.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(c.getBackground());
+                g2.fillRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 12, 12);
+                g2.setColor(KUNING);
+                g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 12, 12);
+                g2.dispose();
+                super.paint(g, c);
+            }
+        });
+        tombol.setOpaque(false);
         tombol.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
         tombol.setBackground(utama ? KUNING : PUTIH);
-        tombol.setForeground(BIRU);
-        tombol.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(utama ? KUNING.darker() : GARIS),
-                new EmptyBorder(9, 16, 9, 16)));
+        tombol.setForeground(utama ? Color.WHITE : BIRU);
+        tombol.setBorder(new EmptyBorder(9, 16, 9, 16));
         tombol.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return tombol;
     }
@@ -45,10 +58,20 @@ public class Theme {
     }
 
     static JPanel kartu(LayoutManager layout) {
-        JPanel panel = new JPanel(layout);
-        panel.setBackground(PUTIH);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(GARIS), new EmptyBorder(18, 18, 18, 18)));
+        JPanel panel = new JPanel(layout) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(PUTIH);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g2.setColor(GARIS);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g2.dispose();
+            }
+        };
+        panel.setOpaque(false);
+        panel.setBorder(new EmptyBorder(18, 18, 18, 18));
         return panel;
     }
 
@@ -74,7 +97,9 @@ public class Theme {
     }
 
      public static JScrollPane tabel(JTable t) {
-        t.setRowHeight(28);
+        t.setRowHeight(38);
+        t.setShowVerticalLines(false);
+        t.setBackground(PUTIH);
         t.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
         t.setForeground(TEKS);
         t.setGridColor(GARIS);
@@ -94,7 +119,8 @@ public class Theme {
                 setBackground(BIRU);
                 setForeground(PUTIH);
                 setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-                setBorder(new EmptyBorder(8, 8, 8, 8));
+                setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 2, 0, KUNING), new EmptyBorder(10, 8, 10, 8)));
                 return this;
             }
         });

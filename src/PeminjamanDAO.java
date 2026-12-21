@@ -27,6 +27,13 @@ public class PeminjamanDAO implements Peminjaman {
                     return -1;
                 }
 
+                if (hitungTelat(conn, idPeminjam) > 0) {
+                    conn.rollback();
+                    pesanError = "Peminjaman ditolak. " + peminjam.getNama()
+                            + " masih punya buku yang telat dikembalikan.";
+                    return -1;
+                }
+
                 int jumlahAktif = hitungJumlahAktif(conn, idPeminjam);
                 if (!peminjam.bolehMeminjam(jumlahAktif)) {
                     conn.rollback();
@@ -302,6 +309,19 @@ public class PeminjamanDAO implements Peminjaman {
 
     private int hitungJumlahAktif(Connection conn, int idPeminjam) throws SQLException {
         String sql = "SELECT COUNT(*) FROM peminjaman WHERE id_peminjam = ? AND status = 'Dipinjam'";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idPeminjam);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int hitungTelat(Connection conn, int idPeminjam) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM peminjaman "
+                + "WHERE id_peminjam = ? AND status = 'Dipinjam' AND batas_kembali < CURDATE()";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idPeminjam);

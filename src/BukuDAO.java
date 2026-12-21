@@ -70,6 +70,9 @@ public class BukuDAO implements CrudDAO<Buku> {
             ps.setInt(5, b.getStok());
 
             ps.executeUpdate();
+            try (Statement st = c.createStatement()) {
+                st.executeUpdate("ALTER TABLE buku AUTO_INCREMENT = 1");
+            }
         }
     }
 

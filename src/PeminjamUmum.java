@@ -13,4 +13,9 @@ public class PeminjamUmum extends Peminjam {
     public int getDurasiPinjam() {
         return 3;
     }
+
+    @Override
+    public String toString() {
+        return getNama() + " (Umum)";
+    }
 }

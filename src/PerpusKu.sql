@@ -55,5 +55,3 @@ INSERT INTO peminjam (nama, telepon, jenis_peminjam, id_member) VALUES
 ('Budi Santoso', '081234567890', 'MEMBER', 'MBR0001'),
 ('Siti Aminah', '082345678901', 'UMUM', NULL);
 
-ALTER TABLE peminjaman
-ADD COLUMN jumlah_perpanjang INT NOT NULL DEFAULT 0 AFTER status;

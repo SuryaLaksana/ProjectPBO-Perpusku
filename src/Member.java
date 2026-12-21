@@ -21,4 +21,9 @@ public class Member extends Peminjam {
     public int getDurasiPinjam() {
         return 7;
     }
+
+    @Override
+    public String toString() {
+        return getNama() + " (Member)";
+    }
 }

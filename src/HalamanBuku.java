@@ -1,7 +1,12 @@
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
+import java.util.regex.Pattern;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -19,21 +24,32 @@ public class HalamanBuku extends Halaman {
     private JButton btnBersih = Theme.tombol("Bersihkan", false);
     private int idTerpilih = -1;
     private int nomorPemuatan;
+    private JLabel lblRingkasan = Theme.label(" ", 14, true, Theme.BIRU);
+
+    private JTextField txtCari = Theme.field(20);
 
     public HalamanBuku() {
         setLayout(new BorderLayout(0, 0));
         add(Theme.judulHalaman("Data Buku"), BorderLayout.NORTH);
+
+        cmbKategori.setEditable(true);
 
         JPanel form = Theme.kartu(new GridBagLayout());
         GridBagConstraints batas = new GridBagConstraints();
         batas.insets = new Insets(5, 4, 5, 4);
         batas.anchor = GridBagConstraints.WEST;
         batas.fill = GridBagConstraints.HORIZONTAL;
-        baris(form, batas, 0, "Judul", txtJudul);
-        baris(form, batas, 1, "Penulis", txtPenulis);
-        baris(form, batas, 2, "Tahun Terbit", txtTahunTerbit);
-        baris(form, batas, 3, "Kategori", cmbKategori);
-        baris(form, batas, 4, "Stok", spnStok);
+        batas.gridwidth = 2;
+        JLabel judulForm = Theme.label("Form Input Data Buku", 18, true, Theme.BIRU);
+        judulForm.setFont(new Font(Font.SERIF, Font.BOLD, 20));
+        batas.gridx = 0;
+        batas.gridy = 0;
+        form.add(judulForm, batas);
+        baris(form, batas, 1, "Judul", txtJudul);
+        baris(form, batas, 2, "Penulis", txtPenulis);
+        baris(form, batas, 3, "Tahun Terbit", txtTahunTerbit);
+        baris(form, batas, 4, "Kategori", cmbKategori);
+        baris(form, batas, 5, "Stok", spnStok);
 
         JPanel tombol = Theme.panel(new GridLayout(2, 2, 8, 8));
         tombol.add(btnTambah);
@@ -41,7 +57,7 @@ public class HalamanBuku extends Halaman {
         tombol.add(btnHapus);
         tombol.add(btnBersih);
         batas.gridx = 0;
-        batas.gridy = 5;
+        batas.gridy = 6;
         batas.gridwidth = 2;
         batas.insets = new Insets(14, 4, 4, 4);
         form.add(tombol, batas);
@@ -50,7 +66,26 @@ public class HalamanBuku extends Halaman {
         kiri.setBorder(new EmptyBorder(0, 0, 0, 18));
         kiri.add(form, BorderLayout.NORTH);
         add(kiri, BorderLayout.WEST);
-        add(Theme.tabel(tabel), BorderLayout.CENTER);
+        JPanel judulTabel = Theme.panel(new BorderLayout());
+        judulTabel.add(Theme.label("Daftar Buku", 18, true, Theme.BIRU), BorderLayout.WEST);
+        JPanel cari = Theme.panel(new BorderLayout(8, 0));
+        cari.add(Theme.label("Cari", 14, false, Theme.REDUP), BorderLayout.WEST);
+        cari.add(txtCari, BorderLayout.CENTER);
+        judulTabel.add(cari, BorderLayout.EAST);
+
+        JPanel kanan = Theme.panel(new BorderLayout(0, 12));
+        kanan.add(judulTabel, BorderLayout.NORTH);
+        kanan.add(Theme.tabel(tabel), BorderLayout.CENTER);
+        add(kanan, BorderLayout.CENTER);
+        pasangPencarian();
+        btnHapus.setBackground(Theme.MERAH);
+        btnHapus.setForeground(Color.WHITE);
+        JPanel bawah = Theme.kartu(new BorderLayout());
+        bawah.add(lblRingkasan, BorderLayout.WEST);
+        JPanel jarak = Theme.panel(new BorderLayout());
+        jarak.setBorder(new EmptyBorder(14, 0, 0, 0));
+        jarak.add(bawah, BorderLayout.CENTER);
+        add(jarak, BorderLayout.SOUTH);
 
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabel.getSelectionModel().addListSelectionListener(e -> {
@@ -60,6 +95,48 @@ public class HalamanBuku extends Halaman {
         btnUbah.addActionListener(e -> ubah());
         btnHapus.addActionListener(e -> hapus());
         btnBersih.addActionListener(e -> bersihkan());
+    }
+
+    // Kotak cari dan warna label kategori di tabel.
+    private void pasangPencarian() {
+        TableRowSorter<DefaultTableModel> penyaring = new TableRowSorter<>(model);
+        tabel.setRowSorter(penyaring);
+        txtCari.getDocument().addDocumentListener(new DocumentListener() {
+            private void saring() {
+                String kata = Pattern.quote(txtCari.getText().trim());
+                penyaring.setRowFilter(RowFilter.regexFilter("(?i)" + kata, 1, 2, 4));
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                saring();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                saring();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                saring();
+            }
+        });
+
+        tabel.getColumnModel().getColumn(0).setMaxWidth(60);
+        tabel.getColumnModel().getColumn(5).setMaxWidth(70);
+        tabel.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object v, boolean s,
+                                                           boolean f, int r, int c) {
+                super.getTableCellRendererComponent(t, v, s, false, r, c);
+                setHorizontalAlignment(SwingConstants.CENTER);
+                setBorder(BorderFactory.createMatteBorder(7, 8, 7, 8, Theme.PUTIH));
+                setBackground("Fiksi".equals(v) ? new Color(208, 228, 228) : new Color(246, 224, 170));
+                setForeground(Theme.BIRU);
+                return this;
+            }
+        });
     }
 
     private void baris(JPanel panel, GridBagConstraints batas, int nomorBaris, String nama, JComponent isi) {
@@ -78,7 +155,7 @@ public class HalamanBuku extends Halaman {
                 txtPenulis.getText().trim(),
                 txtTahunTerbit.getText().trim(),
                 (Integer) spnStok.getValue(),
-                (String) cmbKategori.getSelectedItem()
+                String.valueOf(cmbKategori.getEditor().getItem()).trim()
         );
     }
 
@@ -90,6 +167,11 @@ public class HalamanBuku extends Halaman {
         String tahun = txtTahunTerbit.getText().trim();
         if (!tahun.isEmpty() && tahun.length() != 4) {
             tampilkanGagal(this, "Tahun terbit harus 4 digit.");
+            return false;
+        }
+        String kategori = String.valueOf(cmbKategori.getEditor().getItem()).trim();
+        if (kategori.isEmpty() || kategori.length() > 50) {
+            tampilkanGagal(this, "Kategori wajib diisi, maksimal 50 karakter.");
             return false;
         }
         return true;
@@ -159,6 +241,7 @@ public class HalamanBuku extends Halaman {
     private void isiFormDariTabel() {
         int baris = tabel.getSelectedRow();
         if (baris < 0) return;
+        baris = tabel.convertRowIndexToModel(baris);
         idTerpilih = (Integer) model.getValueAt(baris, 0);
         Object judul = model.getValueAt(baris, 1);
         Object penulis = model.getValueAt(baris, 2);
@@ -188,7 +271,15 @@ public class HalamanBuku extends Halaman {
             BukuDAO dao = new BukuDAO();
             try {
                 List<Buku> daftar = dao.getAll();
-                SwingUtilities.invokeLater(() -> tampilkan(nomor, daftar, null));
+                PeminjamanDAO pinjamDao = new PeminjamanDAO();
+                String ringkasan = "Jumlah judul: " + dao.hitungJudul()
+                        + "   |   Total stok: " + dao.hitungTotalStok()
+                        + "   |   Sedang dipinjam: " + pinjamDao.hitungDipinjam()
+                        + "   |   Terlambat: " + pinjamDao.hitungTerlambat();
+                SwingUtilities.invokeLater(() -> {
+                    lblRingkasan.setText(ringkasan);
+                    tampilkan(nomor, daftar, null);
+                });
             } catch (SQLException e) {
                 String pesanError = e.getMessage();
                 SwingUtilities.invokeLater(() -> tampilkan(nomor, null, pesanError));
@@ -206,6 +297,10 @@ public class HalamanBuku extends Halaman {
         idTerpilih = -1;
         model.setRowCount(0);
         for (Buku buku : daftar) {
+            DefaultComboBoxModel<String> pilihan = (DefaultComboBoxModel<String>) cmbKategori.getModel();
+            if (pilihan.getIndexOf(buku.getKategori()) == -1) {
+                cmbKategori.addItem(buku.getKategori());
+            }
             model.addRow(new Object[]{
                     buku.getId(),
                     buku.getJudul(),
