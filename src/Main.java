@@ -19,7 +19,6 @@ public class Main {
         Halaman[] daftar = {new HalamanBuku(), new HalamanPeminjaman(),
                 new HalamanRiwayat(), new HalamanPeminjam()};
         String[] nama = {"Data Buku", "Peminjaman", "Riwayat Peminjaman", "Data Peminjam"};
-        String[] ikon = {"buku", "pinjam", "jam", "orang"};
         JButton[] menu = new JButton[nama.length];
 
         JPanel kiri = Theme.panel(new FlowLayout(FlowLayout.LEFT, 6, 10));
@@ -27,7 +26,6 @@ public class Main {
             int nomor = i;
             isi.add(daftar[i], nama[i]);
             menu[i] = new JButton(nama[i]);
-            menu[i].setIcon(new Ikon(ikon[i], Theme.KUNING));
             menu[i].setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
             menu[i].setContentAreaFilled(false);
             menu[i].setFocusPainted(false);
